@@ -15,10 +15,7 @@ public class DemoApplication {
 
 	@GetMapping("/")
 	public Item getItem() {
-		return new Item(1, "aa");
-	}
-
-	public record Item(int id, String name) {
+		return new Item(1, "aa22223");
 	}
 
 }
