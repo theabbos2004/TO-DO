@@ -1,6 +1,8 @@
 package com.example.demo.exception;
 
+import com.example.demo.auth.exception.InvalidCredentialsException;
 import com.example.demo.common.ApiError;
+import com.example.demo.user.exception.DuplicateEmailException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

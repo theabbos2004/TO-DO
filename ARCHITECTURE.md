@@ -68,6 +68,8 @@ src/main/java/com/example/demo/
 |   |   |-- RegisterRequest.java
 |   |   |-- LoginRequest.java
 |   |   `-- AuthResponse.java
+|   |-- exception/
+|   |   `-- InvalidCredentialsException.java
 |   `-- service/
 |       `-- AuthService.java
 |-- user/
@@ -75,6 +77,8 @@ src/main/java/com/example/demo/
 |   |   `-- UserResponse.java
 |   |-- entity/
 |   |   `-- User.java
+|   |-- exception/
+|   |   `-- DuplicateEmailException.java
 |   |-- mapper/
 |   |   `-- UserMapper.java
 |   `-- repository/
@@ -86,9 +90,7 @@ src/main/java/com/example/demo/
 |   |-- RestAuthenticationEntryPoint.java
 |   `-- SecurityConfig.java
 |-- exception/
-|   |-- DuplicateEmailException.java
-|   |-- GlobalExceptionHandler.java
-|   `-- InvalidCredentialsException.java
+|   `-- GlobalExceptionHandler.java
 |-- common/
 |   `-- ApiError.java
 `-- TodoApplication.java
@@ -120,11 +122,13 @@ src/main/java/com/example/demo/
 |-- auth/
 |   |-- controller/
 |   |-- dto/
+|   |-- exception/
 |   `-- service/
 |-- user/
 |   |-- controller/
 |   |-- dto/
 |   |-- entity/
+|   |-- exception/
 |   |-- mapper/
 |   |-- repository/
 |   `-- service/
@@ -133,6 +137,7 @@ src/main/java/com/example/demo/
 |   |-- dto/
 |   |-- entity/
 |   |-- enums/
+|   |-- exception/
 |   |-- mapper/
 |   |-- repository/
 |   |-- service/
