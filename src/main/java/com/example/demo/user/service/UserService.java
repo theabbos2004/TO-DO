@@ -12,6 +12,7 @@ public class UserService {
         this.userRepository = userRepository;
     }
     public UserDto register(UserEntity user) {
-        return userRepository.saveAndFlush(user);
+        UserEntity savedUser = userRepository.save(user);
+        return new UserDto(savedUser.getUsername());
     }
 }

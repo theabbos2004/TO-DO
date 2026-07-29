@@ -1,5 +1,6 @@
 package com.example.demo.user.controller;
 
+import com.example.demo.user.dto.UserDto;
 import com.example.demo.user.entity.UserEntity;
 import com.example.demo.user.service.UserService;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,7 +16,7 @@ public class UserController {
         this.userService = userService;
     }
     @PostMapping("register")
-    public UserEntity registerUser(@RequestBody UserEntity user) {
+    public UserDto registerUser(@RequestBody UserEntity user) {
         return userService.register(user);
     }
 }
