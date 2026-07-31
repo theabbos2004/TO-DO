@@ -27,10 +27,32 @@ public class TaskService {
         return taskRepository.findAll()
                 .stream()
                 .map(task->new TaskDto(
+                        task.getId(),
                         task.getStatus(),
                         task.getTitle(),
                         task.getMessage()
                 ))
                 .toList();
+    }
+
+    public TaskDto updateTask(int id, TaskEntity taskEntity) {
+        boolean task = taskRepository.existsById(id);
+        if(task){
+            taskRepository.save(taskEntity);
+            return new TaskDto(
+                    taskEntity.getId(),
+                    taskEntity.getStatus(),
+                    taskEntity.getTitle(),
+                    taskEntity.getMessage()
+            );
+        }
+        else {
+            return new TaskDto(
+                    taskEntity.getId(),
+                    taskEntity.getStatus(),
+                    taskEntity.getTitle(),
+                    taskEntity.getMessage()
+            );
+        }
     }
 }

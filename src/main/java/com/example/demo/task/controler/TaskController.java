@@ -24,4 +24,8 @@ public class TaskController {
         return taskService.getTask();
     }
 
+    @PutMapping("/{id}")
+    public TaskDto updateTask(@PathVariable int id, @RequestBody TaskEntity task) {
+        return taskService.updateTask(id,task);
+    }
 }
