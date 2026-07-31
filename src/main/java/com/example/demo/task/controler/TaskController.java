@@ -28,4 +28,9 @@ public class TaskController {
     public TaskDto updateTask(@PathVariable int id, @RequestBody TaskEntity task) {
         return taskService.updateTask(id,task);
     }
+
+    @DeleteMapping("/{id}")
+    public TaskDto deleteTask(@PathVariable int id) {
+        return taskService.deleteTask(id);
+    }
 }
