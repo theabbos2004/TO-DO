@@ -4,7 +4,8 @@ import com.example.demo.task.dto.TaskDto;
 import com.example.demo.task.entity.TaskEntity;
 import com.example.demo.task.repository.TaskRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
 
 @Service
 public class TaskService {
@@ -13,8 +14,23 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    public TaskDto createTask(@RequestBody TaskEntity task) {
-        taskRepository.save(task);
-        return new TaskDto(task.getTitle(),task.getMessage(),task.getStatus());
+    public TaskDto createTask(TaskEntity task) {
+        TaskEntity savedTask = taskRepository.save(task);
+        return new TaskDto(
+                savedTask.getStatus(),
+                savedTask.getTitle(),
+                savedTask.getMessage()
+        );
+    }
+
+    public List<TaskDto> getTask() {
+        return taskRepository.findAll()
+                .stream()
+                .map(task->new TaskDto(
+                        task.getStatus(),
+                        task.getTitle(),
+                        task.getMessage()
+                ))
+                .toList();
     }
 }
