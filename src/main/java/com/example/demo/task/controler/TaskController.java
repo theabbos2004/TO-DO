@@ -1,7 +1,7 @@
 package com.example.demo.task.controler;
 
-import com.example.demo.task.dto.TaskDto;
-import com.example.demo.task.entity.TaskEntity;
+import com.example.demo.task.dto.TaskReponseDto;
+import com.example.demo.task.dto.TaskRequestDto;
 import com.example.demo.task.service.TaskService;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,22 +15,22 @@ public class TaskController {
         this.taskService = taskService;
     }
     @PostMapping()
-    public TaskDto createTask(@RequestBody TaskEntity task) {
+    public TaskReponseDto createTask(@RequestBody TaskRequestDto task) {
         return taskService.createTask(task);
     }
 
-    @GetMapping()
-    public List<TaskDto> getTask() {
-        return taskService.getTask();
-    }
-
-    @PutMapping("/{id}")
-    public TaskDto updateTask(@PathVariable int id, @RequestBody TaskEntity task) {
-        return taskService.updateTask(id,task);
-    }
-
-    @DeleteMapping("/{id}")
-    public TaskDto deleteTask(@PathVariable int id) {
-        return taskService.deleteTask(id);
-    }
+//    @GetMapping()
+//    public List<TaskDto> getTask() {
+//        return taskService.getTask();
+//    }
+//
+//    @PutMapping("/{id}")
+//    public TaskDto updateTask(@PathVariable int id, @RequestBody TaskEntity task) {
+//        return taskService.updateTask(id,task);
+//    }
+//
+//    @DeleteMapping("/{id}")
+//    public TaskDto deleteTask(@PathVariable int id) {
+//        return taskService.deleteTask(id);
+//    }
 }

@@ -1,32 +1,27 @@
 package com.example.demo.task.entity;
 
+import com.example.demo.user.entity.UserEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name="tasks")
-
+@Getter
+@Setter
 public class TaskEntity {
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)
     private int id;
+
     private String status;
 
     private String title;
 
     private String message;
-    public Integer getId() {return id;}
-    public void setId(Integer id) {this.id = id;}
-    public String getStatus() {
-        return status;
-    }
-    public void setStatus(String status) {this.status = status;}
-    public String getTitle() {
-        return title;
-    }
-    public void setTitle(String title) {this.title = title;}
-    public String getMessage() {
-        return message;
-    }
-    public void setMessage(String message) {this.message = message;}
+
+    @ManyToOne(fetch = FetchType.LAZY,optional = false)
+    @JoinColumn(name= "user_id", nullable = false)
+    private UserEntity user;
 }
