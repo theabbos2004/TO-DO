@@ -6,6 +6,7 @@ import com.example.demo.task.entity.TaskEntity;
 import com.example.demo.task.repository.TaskRepository;
 import com.example.demo.user.entity.UserEntity;
 import com.example.demo.user.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class TaskService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public TaskReponseDto createTask(TaskRequestDto request) {
         UserEntity user = userRepository.findById(request.userId())
                 .orElseThrow(() -> new ResponseStatusException(
@@ -37,15 +39,14 @@ public class TaskService {
         task.setMessage(request.message());
         task.setUser(user);
 
-        user.addTask(task);
 
         TaskEntity savedTask = taskRepository.save(task);
 
         return new TaskReponseDto(
                 savedTask.getId(),
                 savedTask.getStatus(),
-                savedTask.getMessage(),
-                savedTask.getTitle()
+                savedTask.getTitle(),
+                savedTask.getMessage()
         );
     }
 

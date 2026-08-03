@@ -28,15 +28,5 @@ public class UserEntity {
             orphanRemoval = true
     )
 
-    private List<TaskEntity> tasks = new ArrayList<>();
-
-    public void addTask(TaskEntity task) {
-        tasks.add(task);
-        task.setUser(this);
-    }
-
-    public void removeTask(TaskEntity task) {
-        tasks.remove(task);
-        task.setUser(null);
-    }
+    private List<TaskEntity> tasks;
 }
