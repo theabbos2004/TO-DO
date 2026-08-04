@@ -2,6 +2,7 @@ package com.example.demo.user.service;
 
 import com.example.demo.task.dto.TaskReponseDto;
 import com.example.demo.task.entity.TaskEntity;
+import com.example.demo.task.repository.TaskRepository;
 import com.example.demo.user.dto.UserDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
@@ -12,13 +13,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserService {
     final private UserRepository userRepository;
-    public UserService(UserRepository userRepository) {
+    final private TaskRepository taskRepository;
+    public UserService(UserRepository userRepository, TaskRepository taskRepository) {
         this.userRepository = userRepository;
+        this.taskRepository = taskRepository;
     }
     public UserDto register(UserEntity user) {
         if(userRepository.existsByUsername(user.getUsername())){
@@ -46,13 +48,13 @@ public class UserService {
                         HttpStatus.NOT_FOUND,
                         "User not found: " + id
                 ));
-        List<TaskReponseDto> tasks = user.getTasks()
+        List<TaskReponseDto> tasks = taskRepository.findAllByUser_Id(user.getId())
                 .stream()
                 .map(task-> new TaskReponseDto(
                         task.getId(),
                         task.getStatus(),
-                        task.getMessage(),
-                        task.getTitle()
+                        task.getTitle(),
+                        task.getMessage()
                 )).toList();
         return new UserResponseDto(user.getId(), user.getUsername(), tasks);
     }
