@@ -1,0 +1,10 @@
+.git
+.gitattributes
+.gradle
+.idea
+.agents
+build
+out
+*.iml
+*.log
+*.md
