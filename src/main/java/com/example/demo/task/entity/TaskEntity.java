@@ -1,5 +1,6 @@
 package com.example.demo.task.entity;
 
+import com.example.demo.task.enums.TaskStatus;
 import com.example.demo.user.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -14,7 +15,9 @@ public class TaskEntity {
     @GeneratedValue(strategy= GenerationType.IDENTITY)
     private int id;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TaskStatus status = TaskStatus.CREATED;
 
     private String title;
 

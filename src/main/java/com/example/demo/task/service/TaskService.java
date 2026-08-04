@@ -3,6 +3,7 @@ package com.example.demo.task.service;
 import com.example.demo.task.dto.TaskReponseDto;
 import com.example.demo.task.dto.TaskRequestDto;
 import com.example.demo.task.entity.TaskEntity;
+import com.example.demo.task.enums.TaskStatus;
 import com.example.demo.task.repository.TaskRepository;
 import com.example.demo.user.entity.UserEntity;
 import com.example.demo.user.repository.UserRepository;
@@ -74,7 +75,7 @@ public class TaskService {
         taskRepository.delete(existingTask);
         return new TaskReponseDto(
                 existingTask.getId(),
-                "DELETED",
+                TaskStatus.DELETED,
                 existingTask.getTitle(),
                 existingTask.getMessage()
         );
