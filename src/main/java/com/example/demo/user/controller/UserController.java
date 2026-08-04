@@ -20,13 +20,13 @@ public class UserController {
         return userService.register(user);
     }
 
-    @GetMapping("/users")
-    public List<UserResponseDto> getUsers() {
+    @GetMapping("users")
+    public List<UserDto> getAllUsers() {
         return userService.getUsers();
     }
 
-    @GetMapping("/users/{id}")
-    public UserResponseDto getUser(@PathVariable int id) {
+    @GetMapping("users/{id}")
+    public UserResponseDto getUserById(@PathVariable int id) {
         return userService.getUser(id);
     }
 }

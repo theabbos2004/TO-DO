@@ -19,18 +19,13 @@ public class TaskController {
         return taskService.createTask(task);
     }
 
-//    @GetMapping()
-//    public List<TaskDto> getTask() {
-//        return taskService.getTask();
-//    }
-//
-//    @PutMapping("/{id}")
-//    public TaskDto updateTask(@PathVariable int id, @RequestBody TaskEntity task) {
-//        return taskService.updateTask(id,task);
-//    }
-//
-//    @DeleteMapping("/{id}")
-//    public TaskDto deleteTask(@PathVariable int id) {
-//        return taskService.deleteTask(id);
-//    }
+    @PutMapping("/{id}")
+    public TaskReponseDto updateTask(@PathVariable int id, @RequestBody TaskRequestDto task) {
+        return taskService.updateTask(id,task);
+    }
+
+    @DeleteMapping("/{id}")
+    public TaskReponseDto deleteTask(@PathVariable int id) {
+        return taskService.deleteTask(id);
+    }
 }

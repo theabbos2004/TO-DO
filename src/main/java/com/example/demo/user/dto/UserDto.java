@@ -1,4 +1,4 @@
 package com.example.demo.user.dto;
 
-public record UserDto(String username) {}
+public record UserDto(Integer id,String username) {}
 

@@ -8,8 +8,4 @@ import java.util.List;
 
 public interface UserRepository extends JpaRepository<UserEntity, Integer>{
     boolean existsByUsername(String username);
-
-    @EntityGraph(attributePaths = "tasks")
-    @Query("select distinct u from UserEntity u")
-    List<UserEntity> findAllWithTasks();
 }

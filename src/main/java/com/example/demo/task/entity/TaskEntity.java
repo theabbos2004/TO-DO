@@ -2,7 +2,6 @@ package com.example.demo.task.entity;
 
 import com.example.demo.user.entity.UserEntity;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
