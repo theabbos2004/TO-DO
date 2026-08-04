@@ -1,9 +1,11 @@
 package com.example.demo.user.controller;
 
+import com.example.demo.user.dto.LoginRequestDto;
 import com.example.demo.user.dto.UserDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
 import com.example.demo.user.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +20,11 @@ public class UserController {
     @PostMapping("register")
     public UserDto registerUser(@RequestBody UserEntity user) {
         return userService.register(user);
+    }
+
+    @PostMapping("login")
+    public UserDto loginUser(@Valid @RequestBody LoginRequestDto request) {
+        return userService.login(request);
     }
 
     @GetMapping("users")

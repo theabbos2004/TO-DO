@@ -3,34 +3,66 @@ package com.example.demo.user.service;
 import com.example.demo.task.dto.TaskReponseDto;
 import com.example.demo.task.entity.TaskEntity;
 import com.example.demo.task.repository.TaskRepository;
+import com.example.demo.user.dto.LoginRequestDto;
 import com.example.demo.user.dto.UserDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
 import com.example.demo.user.exception.UsernameAlreadyExistsException;
 import com.example.demo.user.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Objects;
 
+@Slf4j
 @Service
 public class UserService {
     final private UserRepository userRepository;
     final private TaskRepository taskRepository;
-    public UserService(UserRepository userRepository, TaskRepository taskRepository) {
+    final private PasswordEncoder passwordEncoder;
+
+    public UserService(UserRepository userRepository, TaskRepository taskRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.taskRepository = taskRepository;
+        this.passwordEncoder = passwordEncoder;
     }
     public UserDto register(UserEntity user) {
         if(userRepository.existsByUsername(user.getUsername())){
             throw new UsernameAlreadyExistsException("`username` already exists");
         }
         else{
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
             UserEntity savedUser = userRepository.save(user);
             return new UserDto(savedUser.getId(),savedUser.getUsername());
         }
     }
+
+    public UserDto login(LoginRequestDto request) {
+        UserEntity existingUser = userRepository
+                .findByUsername(request.username())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Username or password is incorrect"
+                        )
+                );
+        if (!Objects.equals(request.password(), existingUser.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Username or password is incorrect"
+            );
+        }
+
+        return new UserDto(
+                existingUser.getId(),
+                existingUser.getUsername()
+        );
+    }
+
     public List<UserDto> getUsers() {
         List<UserDto> users = userRepository.findAll()
                 .stream()
