@@ -7,6 +7,7 @@ import com.example.demo.user.dto.LoginRequestDto;
 import com.example.demo.user.dto.UserDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
+import com.example.demo.user.enums.UserRole;
 import com.example.demo.user.exception.UsernameAlreadyExistsException;
 import com.example.demo.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Objects;
 
 @Slf4j
 @Service
@@ -36,6 +36,7 @@ public class UserService {
         }
         else{
             user.setPassword(passwordEncoder.encode(user.getPassword()));
+            user.setRole(UserRole.USER);
             UserEntity savedUser = userRepository.save(user);
             return new UserDto(savedUser.getId(),savedUser.getUsername());
         }
@@ -50,7 +51,7 @@ public class UserService {
                                 "Username or password is incorrect"
                         )
                 );
-        if (!Objects.equals(request.password(), existingUser.getPassword())) {
+        if (!passwordEncoder.matches(request.password(), existingUser.getPassword())) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
                     "Username or password is incorrect"

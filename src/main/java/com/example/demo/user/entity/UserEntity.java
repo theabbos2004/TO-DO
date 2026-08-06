@@ -1,6 +1,7 @@
 package com.example.demo.user.entity;
 
 import com.example.demo.task.entity.TaskEntity;
+import com.example.demo.user.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,6 +20,10 @@ public class UserEntity {
     private String username;
 
     private String password;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UserRole role;
 
     @OneToMany(
             mappedBy = "user",
