@@ -1,6 +1,7 @@
 package com.example.demo.user.controller;
 
 import com.example.demo.user.dto.LoginRequestDto;
+import com.example.demo.user.dto.LoginResponseDto;
 import com.example.demo.user.dto.UserDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
@@ -23,7 +24,7 @@ public class UserController {
     }
 
     @PostMapping("login")
-    public UserDto loginUser(@Valid @RequestBody LoginRequestDto request) {
+    public LoginResponseDto loginUser(@Valid @RequestBody LoginRequestDto request) {
         return userService.login(request);
     }
 

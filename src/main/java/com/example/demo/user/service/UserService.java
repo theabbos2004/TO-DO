@@ -1,9 +1,10 @@
 package com.example.demo.user.service;
 
 import com.example.demo.task.dto.TaskReponseDto;
-import com.example.demo.task.entity.TaskEntity;
 import com.example.demo.task.repository.TaskRepository;
+import com.example.demo.security.JwtService;
 import com.example.demo.user.dto.LoginRequestDto;
+import com.example.demo.user.dto.LoginResponseDto;
 import com.example.demo.user.dto.UserDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
@@ -24,11 +25,18 @@ public class UserService {
     final private UserRepository userRepository;
     final private TaskRepository taskRepository;
     final private PasswordEncoder passwordEncoder;
+    final private JwtService jwtService;
 
-    public UserService(UserRepository userRepository, TaskRepository taskRepository, PasswordEncoder passwordEncoder) {
+    public UserService(
+            UserRepository userRepository,
+            TaskRepository taskRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService
+    ) {
         this.userRepository = userRepository;
         this.taskRepository = taskRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
     public UserDto register(UserEntity user) {
         if(userRepository.existsByUsername(user.getUsername())){
@@ -42,7 +50,7 @@ public class UserService {
         }
     }
 
-    public UserDto login(LoginRequestDto request) {
+    public LoginResponseDto login(LoginRequestDto request) {
         UserEntity existingUser = userRepository
                 .findByUsername(request.username())
                 .orElseThrow(() ->
@@ -58,9 +66,13 @@ public class UserService {
             );
         }
 
-        return new UserDto(
+        return new LoginResponseDto(
                 existingUser.getId(),
-                existingUser.getUsername()
+                existingUser.getUsername(),
+                existingUser.getRole().name(),
+                jwtService.generateToken(existingUser),
+                "Bearer",
+                jwtService.getExpirationSeconds()
         );
     }
 
