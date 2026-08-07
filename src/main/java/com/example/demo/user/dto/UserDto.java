@@ -1,4 +1,6 @@
 package com.example.demo.user.dto;
 
-public record UserDto(Integer id,String username) {}
+import com.example.demo.user.enums.UserRole;
+
+public record UserDto(Integer id, String username, UserRole role) {}
 

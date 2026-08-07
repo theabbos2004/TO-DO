@@ -1,5 +1,6 @@
 package com.example.demo.user.controller;
 
+import com.example.demo.user.dto.AdminUserRequestDto;
 import com.example.demo.user.dto.LoginRequestDto;
 import com.example.demo.user.dto.LoginResponseDto;
 import com.example.demo.user.dto.UserDto;
@@ -36,5 +37,20 @@ public class UserController {
     @GetMapping("users/{id}")
     public UserResponseDto getUserById(@PathVariable int id) {
         return userService.getUser(id);
+    }
+
+    @PostMapping("users")
+    public UserDto createUser(@Valid @RequestBody AdminUserRequestDto request) {
+        return userService.createUser(request);
+    }
+
+    @PutMapping("users/{id}")
+    public UserDto updateUser(@PathVariable int id, @Valid @RequestBody AdminUserRequestDto request) {
+        return userService.updateUser(id, request);
+    }
+
+    @DeleteMapping("users/{id}")
+    public UserDto deleteUser(@PathVariable int id) {
+        return userService.deleteUser(id);
     }
 }

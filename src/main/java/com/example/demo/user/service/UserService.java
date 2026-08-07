@@ -3,6 +3,7 @@ package com.example.demo.user.service;
 import com.example.demo.task.dto.TaskReponseDto;
 import com.example.demo.task.repository.TaskRepository;
 import com.example.demo.security.JwtService;
+import com.example.demo.user.dto.AdminUserRequestDto;
 import com.example.demo.user.dto.LoginRequestDto;
 import com.example.demo.user.dto.LoginResponseDto;
 import com.example.demo.user.dto.UserDto;
@@ -46,7 +47,7 @@ public class UserService {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
             user.setRole(UserRole.USER);
             UserEntity savedUser = userRepository.save(user);
-            return new UserDto(savedUser.getId(),savedUser.getUsername());
+            return toUserDto(savedUser);
         }
     }
 
@@ -81,7 +82,8 @@ public class UserService {
                 .stream()
                 .map(user->new UserDto(
                         user.getId(),
-                        user.getUsername()
+                        user.getUsername(),
+                        user.getRole()
                 ))
                 .toList();
         return users;
@@ -101,6 +103,48 @@ public class UserService {
                         task.getTitle(),
                         task.getMessage()
                 )).toList();
-        return new UserResponseDto(user.getId(), user.getUsername(), tasks);
+        return new UserResponseDto(user.getId(), user.getUsername(), user.getRole(), tasks);
+    }
+
+    public UserDto createUser(AdminUserRequestDto request) {
+        if (userRepository.existsByUsername(request.username())) {
+            throw new UsernameAlreadyExistsException("`username` already exists");
+        }
+
+        UserEntity user = new UserEntity();
+        user.setUsername(request.username());
+        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setRole(request.role());
+        return toUserDto(userRepository.save(user));
+    }
+
+    public UserDto updateUser(Integer id, AdminUserRequestDto request) {
+        UserEntity user = findUser(id);
+        if (userRepository.existsByUsernameAndIdNot(request.username(), id)) {
+            throw new UsernameAlreadyExistsException("`username` already exists");
+        }
+
+        user.setUsername(request.username());
+        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setRole(request.role());
+        return toUserDto(userRepository.save(user));
+    }
+
+    public UserDto deleteUser(Integer id) {
+        UserEntity user = findUser(id);
+        userRepository.delete(user);
+        return toUserDto(user);
+    }
+
+    private UserEntity findUser(Integer id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found: " + id
+                ));
+    }
+
+    private UserDto toUserDto(UserEntity user) {
+        return new UserDto(user.getId(), user.getUsername(), user.getRole());
     }
 }
