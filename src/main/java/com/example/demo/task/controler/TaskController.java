@@ -3,6 +3,7 @@ package com.example.demo.task.controler;
 import com.example.demo.task.dto.TaskReponseDto;
 import com.example.demo.task.dto.TaskRequestDto;
 import com.example.demo.task.service.TaskService;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,18 +15,33 @@ public class TaskController {
     public TaskController(TaskService taskService) {
         this.taskService = taskService;
     }
+
+    @GetMapping
+    public List<TaskReponseDto> getTasks(Authentication authentication) {
+        return taskService.getTasks(authentication);
+    }
+
+    @GetMapping("/{id}")
+    public TaskReponseDto getTask(@PathVariable int id, Authentication authentication) {
+        return taskService.getTask(id, authentication);
+    }
+
     @PostMapping()
-    public TaskReponseDto createTask(@RequestBody TaskRequestDto task) {
-        return taskService.createTask(task);
+    public TaskReponseDto createTask(@RequestBody TaskRequestDto task, Authentication authentication) {
+        return taskService.createTask(task, authentication);
     }
 
     @PutMapping("/{id}")
-    public TaskReponseDto updateTask(@PathVariable int id, @RequestBody TaskRequestDto task) {
-        return taskService.updateTask(id,task);
+    public TaskReponseDto updateTask(
+            @PathVariable int id,
+            @RequestBody TaskRequestDto task,
+            Authentication authentication
+    ) {
+        return taskService.updateTask(id, task, authentication);
     }
 
     @DeleteMapping("/{id}")
-    public TaskReponseDto deleteTask(@PathVariable int id) {
-        return taskService.deleteTask(id);
+    public TaskReponseDto deleteTask(@PathVariable int id, Authentication authentication) {
+        return taskService.deleteTask(id, authentication);
     }
 }

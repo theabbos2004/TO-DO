@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface TaskRepository extends JpaRepository<TaskEntity,Integer> {
     List<TaskEntity> findAllByUser_Id(Integer userId);
+
+    List<TaskEntity> findAllByUser_Username(String username);
 }
