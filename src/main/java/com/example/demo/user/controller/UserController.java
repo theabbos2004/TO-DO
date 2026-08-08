@@ -3,6 +3,7 @@ package com.example.demo.user.controller;
 import com.example.demo.user.dto.AdminUserRequestDto;
 import com.example.demo.user.dto.LoginRequestDto;
 import com.example.demo.user.dto.LoginResponseDto;
+import com.example.demo.user.dto.RefreshTokenRequestDto;
 import com.example.demo.user.dto.UserDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
@@ -27,6 +28,11 @@ public class UserController {
     @PostMapping("login")
     public LoginResponseDto loginUser(@Valid @RequestBody LoginRequestDto request) {
         return userService.login(request);
+    }
+
+    @PostMapping("refresh")
+    public LoginResponseDto refreshToken(@Valid @RequestBody RefreshTokenRequestDto request) {
+        return userService.refreshToken(request);
     }
 
     @GetMapping("users")

@@ -14,6 +14,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class JwtServiceTest {
     private static final SecretKey SECRET_KEY = new SecretKeySpec(
@@ -22,27 +23,44 @@ class JwtServiceTest {
     );
 
     @Test
-    void generatesSignedTokenWithUserClaims() {
+    void generatesSignedAccessAndRefreshTokensWithExpectedClaims() {
         NimbusJwtEncoder encoder = NimbusJwtEncoder.withSecretKey(SECRET_KEY)
                 .algorithm(MacAlgorithm.HS256)
                 .build();
-        JwtService jwtService = new JwtService(encoder, "https://todo-api.local", 3600);
+        JwtService jwtService = new JwtService(
+                encoder,
+                SECRET_KEY,
+                "https://todo-api.local",
+                3600,
+                2_592_000
+        );
         UserEntity user = new UserEntity();
         user.setId(7);
         user.setUsername("anvar");
         user.setRole(UserRole.USER);
 
-        String token = jwtService.generateToken(user);
+        String accessToken = jwtService.generateAccessToken(user);
+        String refreshToken = jwtService.generateRefreshToken(user);
 
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(SECRET_KEY)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
         decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer("https://todo-api.local"));
-        Jwt jwt = decoder.decode(token);
-        assertThat(jwt.getSubject()).isEqualTo("anvar");
-        assertThat(jwt.getIssuer().toString()).isEqualTo("https://todo-api.local");
-        assertThat(jwt.getClaimAsString("role")).isEqualTo("USER");
-        assertThat(((Number) jwt.getClaim("userId")).longValue()).isEqualTo(7L);
-        assertThat(jwt.getExpiresAt()).isAfter(jwt.getIssuedAt());
+        Jwt accessJwt = decoder.decode(accessToken);
+        Jwt refreshJwt = jwtService.decodeRefreshToken(refreshToken);
+
+        assertThat(accessJwt.getSubject()).isEqualTo("anvar");
+        assertThat(accessJwt.getIssuer().toString()).isEqualTo("https://todo-api.local");
+        assertThat(accessJwt.getClaimAsString("role")).isEqualTo("USER");
+        assertThat(accessJwt.getClaimAsString("tokenType")).isEqualTo("access");
+        assertThat(((Number) accessJwt.getClaim("userId")).longValue()).isEqualTo(7L);
+        assertThat(accessJwt.getExpiresAt()).isAfter(accessJwt.getIssuedAt());
+
+        assertThat(refreshJwt.getSubject()).isEqualTo("anvar");
+        assertThat(refreshJwt.getClaimAsString("tokenType")).isEqualTo("refresh");
+        assertThat(refreshJwt.hasClaim("role")).isFalse();
+        assertThat(refreshJwt.getExpiresAt()).isAfter(accessJwt.getExpiresAt());
+        assertThatThrownBy(() -> jwtService.decodeRefreshToken(accessToken))
+                .isInstanceOf(org.springframework.security.oauth2.jwt.JwtException.class);
     }
 }

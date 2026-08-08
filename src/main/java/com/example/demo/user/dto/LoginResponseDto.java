@@ -5,6 +5,8 @@ public record LoginResponseDto(
         String username,
         String role,
         String accessToken,
+        String refreshToken,
         String tokenType,
-        long expiresIn
+        long expiresIn,
+        long refreshExpiresIn
 ) {}

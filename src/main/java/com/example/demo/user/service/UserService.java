@@ -6,6 +6,7 @@ import com.example.demo.security.JwtService;
 import com.example.demo.user.dto.AdminUserRequestDto;
 import com.example.demo.user.dto.LoginRequestDto;
 import com.example.demo.user.dto.LoginResponseDto;
+import com.example.demo.user.dto.RefreshTokenRequestDto;
 import com.example.demo.user.dto.UserDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
@@ -14,6 +15,8 @@ import com.example.demo.user.exception.UsernameAlreadyExistsException;
 import com.example.demo.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -67,14 +70,23 @@ public class UserService {
             );
         }
 
-        return new LoginResponseDto(
-                existingUser.getId(),
-                existingUser.getUsername(),
-                existingUser.getRole().name(),
-                jwtService.generateToken(existingUser),
-                "Bearer",
-                jwtService.getExpirationSeconds()
-        );
+        return createLoginResponse(existingUser);
+    }
+
+    public LoginResponseDto refreshToken(RefreshTokenRequestDto request) {
+        try {
+            Jwt refreshToken = jwtService.decodeRefreshToken(request.refreshToken());
+            Object userIdClaim = refreshToken.getClaim("userId");
+            if (!(userIdClaim instanceof Number userId)) {
+                throw invalidRefreshToken();
+            }
+
+            UserEntity existingUser = userRepository.findById(userId.intValue())
+                    .orElseThrow(this::invalidRefreshToken);
+            return createLoginResponse(existingUser);
+        } catch (JwtException exception) {
+            throw invalidRefreshToken(exception);
+        }
     }
 
     public List<UserDto> getUsers() {
@@ -142,6 +154,27 @@ public class UserService {
                         HttpStatus.NOT_FOUND,
                         "User not found: " + id
                 ));
+    }
+
+    private LoginResponseDto createLoginResponse(UserEntity user) {
+        return new LoginResponseDto(
+                user.getId(),
+                user.getUsername(),
+                user.getRole().name(),
+                jwtService.generateAccessToken(user),
+                jwtService.generateRefreshToken(user),
+                "Bearer",
+                jwtService.getAccessTokenExpirationSeconds(),
+                jwtService.getRefreshTokenExpirationSeconds()
+        );
+    }
+
+    private ResponseStatusException invalidRefreshToken() {
+        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or expired refresh token");
+    }
+
+    private ResponseStatusException invalidRefreshToken(Throwable cause) {
+        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or expired refresh token", cause);
     }
 
     private UserDto toUserDto(UserEntity user) {
