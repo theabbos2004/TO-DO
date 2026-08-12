@@ -14,6 +14,8 @@ import com.example.demo.user.enums.UserRole;
 import com.example.demo.user.exception.UsernameAlreadyExistsException;
 import com.example.demo.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
@@ -89,16 +91,9 @@ public class UserService {
         }
     }
 
-    public List<UserDto> getUsers() {
-        List<UserDto> users = userRepository.findAll()
-                .stream()
-                .map(user->new UserDto(
-                        user.getId(),
-                        user.getUsername(),
-                        user.getRole()
-                ))
-                .toList();
-        return users;
+    public Page<UserDto> getUsers(Pageable pageable) {
+        return userRepository.findAll(pageable)
+                .map(this::toUserDto);
     }
 
     public UserResponseDto getUser(Integer id) {

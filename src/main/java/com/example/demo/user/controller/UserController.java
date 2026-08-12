@@ -9,9 +9,9 @@ import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
 import com.example.demo.user.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -36,8 +36,8 @@ public class UserController {
     }
 
     @GetMapping("users")
-    public List<UserDto> getAllUsers() {
-        return userService.getUsers();
+    public Page<UserDto> getAllUsers(Pageable pageable) {
+        return userService.getUsers(pageable);
     }
 
     @GetMapping("users/{id}")
