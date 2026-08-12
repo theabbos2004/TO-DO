@@ -96,6 +96,11 @@ public class UserService {
                 .map(this::toUserDto);
     }
 
+    public Page<UserDto> getUsers(String username, Pageable pageable) {
+        return userRepository.findByUsernameContainingIgnoreCase(username, pageable)
+                .map(this::toUserDto);
+    }
+
     public UserResponseDto getUser(Integer id) {
         UserEntity user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(

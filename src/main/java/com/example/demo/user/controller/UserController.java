@@ -11,6 +11,8 @@ import com.example.demo.user.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -36,8 +38,14 @@ public class UserController {
     }
 
     @GetMapping("users")
-    public Page<UserDto> getAllUsers(Pageable pageable) {
-        return userService.getUsers(pageable);
+    public Page<UserDto> getAllUsers(
+            @RequestParam(required = false) String username,
+            @PageableDefault(sort = "username", direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        if (username == null || username.isBlank()) {
+            return userService.getUsers(pageable);
+        }
+        return userService.getUsers(username, pageable);
     }
 
     @GetMapping("users/{id}")
