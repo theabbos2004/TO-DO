@@ -93,6 +93,16 @@ class RefreshTokenFlowTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void returnsValidationErrorForBlankLoginCredentials() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"\",\"password\":\"\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("username: is required, password: is required"));
+    }
+
     private String extractToken(String response, Pattern pattern) {
         Matcher matcher = pattern.matcher(response);
         if (!matcher.find()) {
