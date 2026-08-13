@@ -11,9 +11,14 @@ import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalException {
-    @ExceptionHandler(UsernameAlreadyExistsException.class)
-    public ResponseEntity<ErrorEntity> GlobalException(UsernameAlreadyExistsException exception) {
-        return new ResponseEntity<>(new ErrorEntity(exception.getMessage()), HttpStatus.CONFLICT);
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ErrorEntity> handleApiException(ApiException exception) {
+        ErrorEntity error = new ErrorEntity(
+                exception.getStatus(),
+                exception.getError(),
+                exception.getMessage()
+        );
+        return ResponseEntity.status(exception.getStatus()).body(error);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -24,6 +29,8 @@ public class GlobalException {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining(", "));
 
-        return ResponseEntity.badRequest().body(new ErrorEntity(message));
+        return ResponseEntity.badRequest().body(
+                new ErrorEntity(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message)
+        );
     }
 }

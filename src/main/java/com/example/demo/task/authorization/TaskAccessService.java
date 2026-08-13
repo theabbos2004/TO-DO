@@ -3,12 +3,13 @@ package com.example.demo.task.authorization;
 import com.example.demo.task.entity.TaskEntity;
 import com.example.demo.task.repository.TaskRepository;
 import com.example.demo.user.entity.UserEntity;
+import com.example.demo.user.exception.ForbiddenOperationException;
+import com.example.demo.user.exception.ResourceNotFoundException;
+import com.example.demo.user.exception.UnauthorizedException;
 import com.example.demo.user.repository.UserRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -31,9 +32,9 @@ public class TaskAccessService {
 
     public TaskEntity findAccessibleTask(int id, Authentication authentication) {
         TaskEntity task = taskRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Task not found: " + id
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "TASK_NOT_FOUND",
+                        "Task with id " + id + " not found"
                 ));
         if (!isAdmin(authentication) && !task.getUser().getUsername().equals(authentication.getName())) {
             throw forbidden();
@@ -43,8 +44,8 @@ public class TaskAccessService {
 
     public UserEntity resolveOwner(Integer requestedUserId, Authentication authentication) {
         UserEntity authenticatedUser = userRepository.findByUsername(authentication.getName())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
+                .orElseThrow(() -> new UnauthorizedException(
+                        "AUTHENTICATED_USER_NOT_FOUND",
                         "Authenticated user no longer exists"
                 ));
         if (requestedUserId == null || requestedUserId.equals(authenticatedUser.getId())) {
@@ -54,9 +55,9 @@ public class TaskAccessService {
             throw forbidden();
         }
         return userRepository.findById(requestedUserId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "User not found: " + requestedUserId
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "USER_NOT_FOUND",
+                        "User with id " + requestedUserId + " not found"
                 ));
     }
 
@@ -65,7 +66,7 @@ public class TaskAccessService {
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
     }
 
-    private ResponseStatusException forbidden() {
-        return new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot access another user's task");
+    private ForbiddenOperationException forbidden() {
+        return new ForbiddenOperationException("You cannot access another user's task");
     }
 }

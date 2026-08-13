@@ -11,17 +11,18 @@ import com.example.demo.user.dto.UserDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
 import com.example.demo.user.enums.UserRole;
+import com.example.demo.user.exception.InvalidCredentialsException;
+import com.example.demo.user.exception.InvalidRefreshTokenException;
+import com.example.demo.user.exception.ResourceNotFoundException;
 import com.example.demo.user.exception.UsernameAlreadyExistsException;
 import com.example.demo.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -60,16 +61,10 @@ public class UserService {
         UserEntity existingUser = userRepository
                 .findByUsername(request.username())
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.UNAUTHORIZED,
-                                "Username or password is incorrect"
-                        )
+                        new InvalidCredentialsException("Username or password is incorrect")
                 );
         if (!passwordEncoder.matches(request.password(), existingUser.getPassword())) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Username or password is incorrect"
-            );
+            throw new InvalidCredentialsException("Username or password is incorrect");
         }
 
         return createLoginResponse(existingUser);
@@ -103,9 +98,9 @@ public class UserService {
 
     public UserResponseDto getUser(Integer id) {
         UserEntity user = userRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "User not found: " + id
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "USER_NOT_FOUND",
+                        "User with id " + id + " not found"
                 ));
         List<TaskReponseDto> tasks = taskRepository.findAllByUser_Id(user.getId())
                 .stream()
@@ -150,9 +145,9 @@ public class UserService {
 
     private UserEntity findUser(Integer id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "User not found: " + id
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "USER_NOT_FOUND",
+                        "User with id " + id + " not found"
                 ));
     }
 
@@ -169,12 +164,12 @@ public class UserService {
         );
     }
 
-    private ResponseStatusException invalidRefreshToken() {
-        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or expired refresh token");
+    private InvalidRefreshTokenException invalidRefreshToken() {
+        return new InvalidRefreshTokenException("Invalid or expired refresh token");
     }
 
-    private ResponseStatusException invalidRefreshToken(Throwable cause) {
-        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or expired refresh token", cause);
+    private InvalidRefreshTokenException invalidRefreshToken(Throwable cause) {
+        return new InvalidRefreshTokenException("Invalid or expired refresh token", cause);
     }
 
     private UserDto toUserDto(UserEntity user) {
