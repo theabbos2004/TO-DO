@@ -17,8 +17,8 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<TaskReponseDto> getTasks(Authentication authentication) {
-        return taskService.getTasks(authentication);
+    public List<TaskReponseDto> getTasks(Authentication authentication, @RequestParam(required = false) String title) {
+        return taskService.getTasks(authentication,title);
     }
 
     @GetMapping("/{id}")

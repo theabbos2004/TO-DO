@@ -89,6 +89,16 @@ class TaskAuthorizationTest {
     }
 
     @Test
+    void userCanSearchOwnTasksByTitle() throws Exception {
+        mockMvc.perform(get("/api/v1/task")
+                        .param("title", "ALICE")
+                        .with(userJwt("alice")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Alice task"));
+    }
+
+    @Test
     void userUpdatesOwnTask() throws Exception {
         mockMvc.perform(put("/api/v1/task/{id}", aliceTask.getId())
                         .with(userJwt("alice"))

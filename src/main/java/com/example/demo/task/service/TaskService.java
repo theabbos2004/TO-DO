@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @Transactional
@@ -26,9 +27,14 @@ public class TaskService {
     }
 
     @Transactional(readOnly = true)
-    public List<TaskReponseDto> getTasks(Authentication authentication) {
+    public List<TaskReponseDto> getTasks(Authentication authentication,String title) {
+        String searchTitle = title == null ? "" : title.trim().toLowerCase(Locale.ROOT);
+
         return taskAccessService.findAccessibleTasks(authentication)
                 .stream()
+                .filter(task -> searchTitle.isBlank()
+                        || (task.getTitle() != null
+                        && task.getTitle().toLowerCase(Locale.ROOT).contains(searchTitle)))
                 .map(TaskMapper::toResponseDto)
                 .toList();
     }
