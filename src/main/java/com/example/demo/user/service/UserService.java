@@ -8,21 +8,26 @@ import com.example.demo.user.dto.LoginRequestDto;
 import com.example.demo.user.dto.LoginResponseDto;
 import com.example.demo.user.dto.RefreshTokenRequestDto;
 import com.example.demo.user.dto.UserDto;
+import com.example.demo.user.dto.UserProfileRequestDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
 import com.example.demo.user.enums.UserRole;
 import com.example.demo.user.exception.InvalidCredentialsException;
 import com.example.demo.user.exception.InvalidRefreshTokenException;
+import com.example.demo.user.exception.ForbiddenOperationException;
 import com.example.demo.user.exception.ResourceNotFoundException;
+import com.example.demo.user.exception.UnauthorizedException;
 import com.example.demo.user.exception.UsernameAlreadyExistsException;
 import com.example.demo.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -86,6 +91,29 @@ public class UserService {
         }
     }
 
+    @Transactional
+    public UserDto updateProfile(Authentication authentication, UserProfileRequestDto request) {
+        UserEntity user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new UnauthorizedException(
+                        "AUTHENTICATED_USER_NOT_FOUND",
+                        "Authenticated user no longer exists"
+                ));
+
+        if (request.username() != null && !request.username().isBlank()) {
+            if (userRepository.existsByUsernameAndIdNot(request.username(), user.getId())) {
+                throw new UsernameAlreadyExistsException("`username` already exists");
+            }
+
+            user.setUsername(request.username());
+        }
+
+        if (request.password() != null && !request.password().isBlank()) {
+            user.setPassword(passwordEncoder.encode(request.password()));
+        }
+
+        return toUserDto(userRepository.save(user));
+    }
+
     public Page<UserDto> getUsers(Pageable pageable) {
         return userRepository.findAll(pageable)
                 .map(this::toUserDto);
@@ -111,6 +139,22 @@ public class UserService {
                         task.getMessage()
                 )).toList();
         return new UserResponseDto(user.getId(), user.getUsername(), user.getRole(), tasks);
+    }
+
+    public UserResponseDto getUser(Integer id, Authentication authentication) {
+        if (!isAdmin(authentication)) {
+            UserEntity authenticatedUser = userRepository.findByUsername(authentication.getName())
+                    .orElseThrow(() -> new UnauthorizedException(
+                            "AUTHENTICATED_USER_NOT_FOUND",
+                            "Authenticated user no longer exists"
+                    ));
+
+            if (authenticatedUser.getId() != id) {
+                throw new ForbiddenOperationException("You cannot access another user's details");
+            }
+        }
+
+        return getUser(id);
     }
 
     public UserDto createUser(AdminUserRequestDto request) {
@@ -174,5 +218,10 @@ public class UserService {
 
     private UserDto toUserDto(UserEntity user) {
         return new UserDto(user.getId(), user.getUsername(), user.getRole());
+    }
+
+    private boolean isAdmin(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
     }
 }

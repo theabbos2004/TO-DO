@@ -99,6 +99,39 @@ class TaskAuthorizationTest {
     }
 
     @Test
+    void userCanUpdateOwnProfileWithoutChangingRole() throws Exception {
+        mockMvc.perform(put("/api/v1/auth/profile")
+                        .with(userJwt("alice"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"alice-updated","password":"new-password"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("alice-updated"))
+                .andExpect(jsonPath("$.role").value("USER"));
+
+        assertThat(userRepository.findByUsername("alice-updated")).isPresent();
+        assertThat(userRepository.findByUsername("alice")).isEmpty();
+    }
+
+    @Test
+    void userReadsOwnUserDetails() throws Exception {
+        mockMvc.perform(get("/api/v1/auth/users/{id}", alice.getId())
+                        .with(userJwt("alice")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(alice.getId()))
+                .andExpect(jsonPath("$.username").value("alice"))
+                .andExpect(jsonPath("$.role").value("USER"));
+    }
+
+    @Test
+    void userCannotReadAnotherUsersDetails() throws Exception {
+        mockMvc.perform(get("/api/v1/auth/users/{id}", bob.getId())
+                        .with(userJwt("alice")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void userUpdatesOwnTask() throws Exception {
         mockMvc.perform(put("/api/v1/task/{id}", aliceTask.getId())
                         .with(userJwt("alice"))

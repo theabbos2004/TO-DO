@@ -5,6 +5,7 @@ import com.example.demo.user.dto.LoginRequestDto;
 import com.example.demo.user.dto.LoginResponseDto;
 import com.example.demo.user.dto.RefreshTokenRequestDto;
 import com.example.demo.user.dto.UserDto;
+import com.example.demo.user.dto.UserProfileRequestDto;
 import com.example.demo.user.dto.UserResponseDto;
 import com.example.demo.user.entity.UserEntity;
 import com.example.demo.user.service.UserService;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -37,6 +39,14 @@ public class UserController {
         return userService.refreshToken(request);
     }
 
+    @PutMapping("profile")
+    public UserDto updateProfile(
+            @Valid @RequestBody UserProfileRequestDto request,
+            Authentication authentication
+    ) {
+        return userService.updateProfile(authentication, request);
+    }
+
     @GetMapping("users")
     public Page<UserDto> getAllUsers(
             @RequestParam(required = false) String username,
@@ -49,8 +59,8 @@ public class UserController {
     }
 
     @GetMapping("users/{id}")
-    public UserResponseDto getUserById(@PathVariable int id) {
-        return userService.getUser(id);
+    public UserResponseDto getUserById(@PathVariable int id, Authentication authentication) {
+        return userService.getUser(id, authentication);
     }
 
     @PostMapping("users")
